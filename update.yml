@@ -1,0 +1,30 @@
+name: Update Schedule
+on:
+  schedule:
+    - cron: '0 * * * *' # Запускать каждый час
+  workflow_dispatch:      # Разрешить ручной запуск кнопкой
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install chromium
+      - name: Run Parser
+        run: python parser.py
+      - name: Save HTML
+        run: |
+          git config user.name "Schedule Bot"
+          git config user.email "bot@https://github.com"
+          git add index.html
+          git commit -m "Update schedule" || exit 0
+          git push
